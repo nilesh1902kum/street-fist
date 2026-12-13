@@ -9,6 +9,15 @@
   <meta property="og:description" content="HD 2.5D side-scrolling street brawler featuring smooth illustrated graphics, 4 progressive locations, GO arcade flow, lift-and-smash jeeps and barrels, persistent upgrades, and Web Audio synthesis." />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#111111" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Street Fist" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <style>
     :root {
       --font-display: 'Montserrat', 'Impact', 'Arial Black', 'Segoe UI', system-ui, sans-serif;
@@ -60,6 +69,10 @@
       gap: 8px;
       z-index: 20;
       pointer-events: auto;
+    }
+
+    .top-tools.hidden {
+      display: none !important;
     }
 
     .tool-btn {
@@ -1032,14 +1045,516 @@
       letter-spacing: 0.06em;
       color: #94a3b8;
     }
+
+    /* ============================================================
+       INITIAL TACTICAL PRELOADER SCREEN (0% -> 100%)
+       ============================================================ */
+    #loadingScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 50% 38%, rgba(250, 204, 21, 0.12) 0%, rgba(15, 23, 32, 0.94) 48%, rgba(5, 8, 12, 0.99) 100%),
+        repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.015) 0 12px, transparent 12px 24px);
+      color: #f8fafc;
+      opacity: 1;
+      transition: opacity 0.38s ease;
+    }
+
+    #loadingScreen.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #loadingScreen.hidden {
+      display: none !important;
+    }
+
+    .loader-shell {
+      width: min(440px, 90vw);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .loader-emblem {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 40%, rgba(250, 204, 21, 0.24) 0%, rgba(15, 23, 34, 0.92) 72%);
+      border: 2px solid rgba(250, 204, 21, 0.65);
+      box-shadow: 0 0 38px rgba(250, 204, 21, 0.26), inset 0 0 18px rgba(250, 204, 21, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .loader-emblem::after {
+      content: '';
+      position: absolute;
+      inset: -7px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(250, 204, 21, 0.42);
+      animation: loaderSpin 9s linear infinite;
+    }
+
+    @keyframes loaderSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    .loader-emblem svg {
+      width: 58px;
+      height: 58px;
+      filter: drop-shadow(0 2px 8px rgba(250, 204, 21, 0.42));
+    }
+
+    .loader-kicker {
+      margin: 0;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      color: #facc15;
+    }
+
+    .loader-logo {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(28px, 5.2vmin, 42px);
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      line-height: 1;
+      background: linear-gradient(180deg, #fffbeb 0%, #fde047 42%, #f59e0b 75%, #b45309 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.72));
+    }
+
+    .loader-sublogo {
+      margin: -4px 0 6px;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.3em;
+      color: #f87171;
+      text-shadow: 0 2px 10px rgba(239, 68, 68, 0.45);
+    }
+
+    .loader-progress-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 4px;
+    }
+
+    .loader-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: #cbd5e1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #loaderPct {
+      color: #fde047;
+      font-size: 13px;
+    }
+
+    .loader-track {
+      position: relative;
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 34, 0.9);
+      border: 1px solid rgba(250, 204, 21, 0.42);
+      overflow: hidden;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.75);
+    }
+
+    .loader-fill {
+      position: relative;
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #b91c1c 0%, #f59e0b 52%, #fef08a 100%);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.7);
+      transition: width 0.04s linear;
+    }
+
+    /* ============================================================
+       CINEMATIC TITLE / START SCREEN OVER LIVE BLURRED JUNGLE ARENA
+       ============================================================ */
+    .title-backdrop {
+      background: radial-gradient(circle at 50% 42%, rgba(8, 14, 20, 0.52) 0%, rgba(4, 7, 11, 0.84) 100%);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+    }
+
+    .title-card {
+      width: min(740px, 94vw);
+      padding: clamp(18px, 3vmin, 26px);
+      background: linear-gradient(155deg, rgba(17, 25, 32, 0.92) 0%, rgba(8, 12, 17, 0.96) 100%);
+      border: 1.5px solid rgba(250, 204, 21, 0.55);
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.78), 0 0 42px rgba(250, 204, 21, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .title-layout {
+      display: grid;
+      grid-template-columns: 186px 1fr;
+      gap: 22px;
+      align-items: center;
+    }
+
+    .title-hero-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .hero-showcase-frame {
+      position: relative;
+      width: 176px;
+      height: 192px;
+      border-radius: 14px;
+      padding: 4px;
+      background: linear-gradient(150deg, #fde047 0%, #ca8a04 48%, #475569 100%);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65), 0 0 28px rgba(250, 204, 21, 0.22);
+    }
+
+    #titleHeroCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 11px;
+      background: #0d1520;
+    }
+
+    .hero-callsign {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.46);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #cbd5e1;
+    }
+
+    .hero-callsign .cash-val {
+      font-size: 12.5px;
+    }
+
+    .title-cmd-col {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      text-align: left;
+    }
+
+    .title-logo-main {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(32px, 5.4vmin, 48px);
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      line-height: 0.98;
+      background: linear-gradient(180deg, #fffbeb 0%, #fde047 36%, #f59e0b 70%, #b45309 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.72));
+    }
+
+    .title-logo-sub {
+      margin: 4px 0 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: clamp(12.5px, 2vmin, 15px);
+      font-weight: 900;
+      letter-spacing: 0.26em;
+      color: #f87171;
+      text-shadow: 0 2px 10px rgba(239, 68, 68, 0.45);
+    }
+
+    .title-logo-sub::after {
+      content: '';
+      flex: 1;
+      height: 1.5px;
+      background: linear-gradient(90deg, rgba(250, 204, 21, 0.65), rgba(250, 204, 21, 0));
+    }
+
+    .title-records-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .record-badge {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(250, 204, 21, 0.26);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .record-lbl {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #94a3b8;
+    }
+
+    .record-val {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 900;
+      color: #fef08a;
+      line-height: 1.1;
+    }
+
+    .start-mission-cta {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: 2px solid #fef08a;
+      border-radius: 12px;
+      padding: 15px 24px;
+      background: linear-gradient(180deg, #ef4444 0%, #c2410c 55%, #991b1b 100%);
+      color: #ffffff;
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(16px, 2.5vmin, 19px);
+      letter-spacing: 0.08em;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+      cursor: pointer;
+      box-shadow: 0 5px 0 #7f1d1d, 0 0 28px rgba(250, 204, 21, 0.42), 0 12px 26px rgba(0, 0, 0, 0.55);
+      transition: transform 0.08s ease, filter 0.14s ease, box-shadow 0.16s ease;
+      animation: startPulse 2.1s ease-in-out infinite;
+      touch-action: manipulation;
+    }
+
+    .start-mission-cta:hover {
+      filter: brightness(1.1);
+      box-shadow: 0 5px 0 #7f1d1d, 0 0 36px rgba(250, 204, 21, 0.65), 0 14px 28px rgba(0, 0, 0, 0.6);
+    }
+
+    .start-mission-cta:active {
+      transform: translateY(2px);
+    }
+
+    @keyframes startPulse {
+      0%, 100% { box-shadow: 0 5px 0 #7f1d1d, 0 0 24px rgba(250, 204, 21, 0.38), 0 12px 26px rgba(0, 0, 0, 0.55); }
+      50%      { box-shadow: 0 5px 0 #7f1d1d, 0 0 36px rgba(250, 204, 21, 0.68), 0 12px 26px rgba(0, 0, 0, 0.55); }
+    }
+
+    .title-sub-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .title-sub-actions .ghost-btn {
+      width: 100%;
+      text-align: center;
+      border-color: rgba(250, 204, 21, 0.28);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    @media (max-width: 600px) {
+      .title-layout {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .title-hero-col {
+        flex-direction: row;
+        justify-content: center;
+      }
+      .hero-showcase-frame {
+        width: 96px;
+        height: 104px;
+      }
+      .title-cmd-col {
+        text-align: center;
+      }
+      .title-logo-sub::after {
+        display: none;
+      }
+    }
+
+    @media (max-height: 520px) {
+      .loader-emblem {
+        width: 72px;
+        height: 72px;
+      }
+      .loader-emblem svg {
+        width: 44px;
+        height: 44px;
+      }
+      .loader-logo {
+        font-size: 28px;
+      }
+      .loader-sublogo {
+        font-size: 11px;
+        margin-bottom: 2px;
+      }
+      .title-card {
+        width: min(720px, 94vw);
+        padding: 13px 18px;
+      }
+      .title-layout {
+        grid-template-columns: 148px 1fr;
+        gap: 16px;
+      }
+      .hero-showcase-frame {
+        width: 138px;
+        height: 150px;
+        border-radius: 11px;
+      }
+      .hero-callsign {
+        padding: 4px 8px;
+        font-size: 9.5px;
+      }
+      .title-logo-main {
+        font-size: 28px;
+      }
+      .title-logo-sub {
+        font-size: 11px;
+        margin: 2px 0 8px;
+      }
+      .title-records-row {
+        gap: 8px;
+        margin-bottom: 9px;
+      }
+      .record-badge {
+        padding: 5px 10px;
+      }
+      .record-val {
+        font-size: 14.5px;
+      }
+      .start-mission-cta {
+        padding: 10px 18px;
+        font-size: 15px;
+        border-radius: 10px;
+      }
+      .title-sub-actions {
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .title-sub-actions .ghost-btn {
+        padding: 7px 10px;
+        font-size: 11px;
+      }
+      .pwa-install-btn {
+        margin-top: 7px;
+        padding: 7px 12px;
+        font-size: 11px;
+      }
+    }
+
+    /* PWA In-App Install Prompt Button & Offline Indicator */
+    .pwa-install-btn {
+      width: 100%;
+      margin-top: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      background: linear-gradient(180deg, rgba(250, 204, 21, 0.16) 0%, rgba(202, 138, 4, 0.14) 100%);
+      color: #fef08a;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .pwa-install-btn:hover {
+      background: linear-gradient(180deg, rgba(250, 204, 21, 0.28) 0%, rgba(202, 138, 4, 0.24) 100%);
+      border-color: #fde047;
+    }
+
+    .pwa-install-btn:active {
+      transform: scale(0.97);
+    }
+
+    .pwa-install-btn.hidden {
+      display: none !important;
+    }
+
+    .offline-badge {
+      position: fixed;
+      left: 50%;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 45;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(250, 204, 21, 0.5);
+      background: rgba(17, 17, 17, 0.88);
+      color: #fde047;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      pointer-events: none;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+    }
+
+    .offline-badge.hidden {
+      display: none !important;
+    }
+
+    .offline-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
   </style>
 </head>
 <body>
   <!-- FULL-VIEWPORT HIGH-DPI HD CANVAS -->
   <canvas id="gameCanvas" aria-label="Jungle Fury HD Side-Scrolling Arcade Game"></canvas>
 
-  <!-- TOP-CENTER SLEEK GLASSMORPHIC UTILITY BAR -->
-  <div class="top-tools" role="toolbar" aria-label="Audio and Upgrade Controls">
+  <!-- TOP-CENTER SLEEK GLASSMORPHIC UTILITY BAR (HIDDEN ON LOADING / TITLE) -->
+  <div id="topTools" class="top-tools hidden" role="toolbar" aria-label="Audio and Upgrade Controls">
     <button type="button" id="btnBgm" class="tool-btn" title="Toggle Action Soundtrack">BGM ON</button>
     <button type="button" id="btnSfx" class="tool-btn" title="Toggle Sound Effects">SFX ON</button>
     <button type="button" id="btnQuickCamp" class="tool-btn camp-btn" title="Open Upgrade Camp (U)">UPGRADES</button>
@@ -1089,12 +1604,124 @@
     </div>
   </div>
 
-  <!-- TITLE SCREEN MODAL -->
-  <div id="titleModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="titleHeading">
+  <!-- INITIAL TACTICAL LOADING SCREEN (PRELOADER) -->
+  <div id="loadingScreen" role="status" aria-live="polite" aria-label="Loading Game Assets">
+    <div class="loader-shell">
+      <div class="loader-emblem" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Tactical Action Hero Silhouette in Guard Stance -->
+          <circle cx="32" cy="14.5" r="6.2" fill="#fde047" />
+          <path d="M26 11.5C28 8 34 7.5 38.5 11.2L37.2 13C33.8 11.5 29.2 11.5 26 12.8Z" fill="#f59e0b" />
+          <path d="M23.5 24.5C25.5 21.8 28.5 21 32 21C35.5 21 38.8 22 41 24.8L46.5 30.8L41.5 34.5L37.8 30.2L37.2 41L43.5 55.5H37.2L32 44.5L26.8 55.5H20.5L26.8 41L26.2 30.5L21 34.8L16.8 30.2L23.5 24.5Z" fill="#fde047" />
+          <circle cx="46.2" cy="31.8" r="3.4" fill="#fef9c3" />
+          <circle cx="17.8" cy="31.5" r="3.4" fill="#fef9c3" />
+        </svg>
+      </div>
+      <p class="loader-kicker">TACTICAL 2.5D ARCADE BRAWLER</p>
+      <h1 class="loader-logo">STREET FIST</h1>
+      <p class="loader-sublogo">ENDLESS OPS</p>
+      <div class="loader-progress-wrap">
+        <div class="loader-meta">
+          <span id="loaderStatus">LOADING ASSETS...</span>
+          <span id="loaderPct">0%</span>
+        </div>
+        <div class="loader-track">
+          <div id="loaderFill" class="loader-fill"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CINEMATIC TITLE / START SCREEN MODAL -->
+  <div id="titleModal" class="modal-backdrop title-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="titleHeading">
+    <div class="arcade-card title-card">
+      <div class="title-layout">
+        <!-- Left Column: Live Tactical Hero Preview Portrait -->
+        <div class="title-hero-col">
+          <div class="hero-showcase-frame">
+            <canvas id="titleHeroCanvas" width="352" height="384" aria-label="Action Hero Preview Portrait"></canvas>
+          </div>
+          <div class="hero-callsign">
+            <span>AGENT READY</span>
+            <strong class="cash-val" id="titleCash">$ 0</strong>
+          </div>
+        </div>
+
+        <!-- Right Column: Metallic Logo, Records, Start Mission CTA, Secondary Menus -->
+        <div class="title-cmd-col">
+          <p class="card-kicker">2.5D TACTICAL BEAT-'EM-UP · INFINITE ARCADE</p>
+          <h1 id="titleHeading" class="title-logo-main">STREET FIST</h1>
+          <p class="title-logo-sub">ENDLESS OPS</p>
+
+          <div class="title-records-row">
+            <div class="record-badge">
+              <span class="record-lbl">BEST STAGE</span>
+              <strong class="record-val" id="titleBestStage">STAGE 1</strong>
+            </div>
+            <div class="record-badge">
+              <span class="record-lbl">HIGH SCORE</span>
+              <strong class="record-val" id="titleBestScore">0</strong>
+            </div>
+          </div>
+
+          <button type="button" id="btnStartGame" class="start-mission-cta">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+              <path d="M7.5 4.8C7.5 3.9 8.5 3.4 9.25 3.9L19.4 10.6C20.08 11.05 20.08 12.05 19.4 12.5L9.25 19.2C8.5 19.7 7.5 19.2 7.5 18.3V4.8Z" />
+            </svg>
+            <span>START MISSION</span>
+          </button>
+
+          <div class="title-sub-actions">
+            <button type="button" id="btnTitleShop" class="ghost-btn">UPGRADES / ARMORY</button>
+            <button type="button" id="btnTitleControls" class="ghost-btn">CONTROLS / HOW TO PLAY</button>
+          </div>
+
+          <button type="button" id="btnInstallApp" class="pwa-install-btn hidden" aria-label="Install Street Fist App">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12" />
+              <path d="M7 11l5 5 5-5" />
+              <path d="M4 20h16" />
+            </svg>
+            <span id="btnInstallAppLbl">INSTALL APP (FULLSCREEN)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- iOS SAFARI INSTALL GUIDE MODAL -->
+  <div id="iosInstallModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="iosInstallHeading">
+    <div class="arcade-card pause-card">
+      <p class="card-kicker">INSTALL ON IPHONE / IPAD</p>
+      <h2 id="iosInstallHeading" class="card-title">ADD TO HOME SCREEN</h2>
+      <p class="card-sub">1. Tap the <strong>Share</strong> icon in Safari's toolbar.<br />2. Scroll down and tap <strong>Add to Home Screen</strong>.<br />3. Launch <strong>Street Fist</strong> fullscreen right from your home screen.</p>
+      <div class="card-actions">
+        <button type="button" id="btnIosInstallClose" class="primary-cta">GOT IT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OFFLINE STATUS INDICATOR -->
+  <div id="offlineBadge" class="offline-badge hidden" role="status" aria-live="polite">
+    <span class="offline-dot" aria-hidden="true"></span>
+    <span>OFFLINE MODE · CACHED GAME READY</span>
+  </div>
+
+  <!-- CONTROLS / HOW TO PLAY MODAL -->
+  <div id="controlsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="controlsHeading">
     <div class="arcade-card">
-      <p class="card-kicker">ENDLESS HD 2.5D ARCADE BRAWLER</p>
-      <h1 id="titleHeading" class="card-title">JUNGLE FURY HD</h1>
-      <p class="card-sub">Battle indefinitely across endless escalating stages. Clear combat zones, follow the flashing GO arrow, crush bosses every 4th stage, and push your personal stage &amp; high-score records.</p>
+      <p class="card-kicker">FIELD BRIEFING &amp; COMBAT MANUAL</p>
+      <h2 id="controlsHeading" class="card-title">CONTROLS &amp; HOW TO PLAY</h2>
+      <p class="card-sub">Clear locked enemy zones, follow the flashing GO arrow into infinite escalating environments, and defeat armored bosses every 4th stage.</p>
+
+      <div class="ctrl-strip">
+        <div><strong>WASD / JOYSTICK</strong> 8-Way Tactical Movement</div>
+        <div><strong>Z / ATTACK</strong> 3-Hit Karate Combo &amp; Finisher</div>
+        <div><strong>X / KICK</strong> Roundhouse Kick &amp; Lift/Throw Jeeps</div>
+        <div><strong>C / JUMP</strong> Vault &amp; Flying Jump-Kick</div>
+        <div><strong>SPACE / RAGE</strong> Hurricane Kick Special (3 Bars)</div>
+        <div><strong>P / ESC / ⏸</strong> Pause, Resume &amp; Audio Controls</div>
+      </div>
 
       <div class="stage-roadmap">
         <div class="stage-step"><strong>Stage 1, 5, 9...</strong>Tropical &amp; Sunset Jungle</div>
@@ -1103,24 +1730,9 @@
         <div class="stage-step"><strong>Every 4th Stage</strong>Armored Boss Arena &amp; Loop ∞</div>
       </div>
 
-      <div class="stats-bar">
-        <span>BANKED CASH: <strong class="cash-val" id="titleCash">$ 0</strong></span>
-        <span>HIGHEST STAGE: <strong id="titleBestStage">STAGE 1</strong></span>
-        <span>HIGH SCORE: <strong id="titleBestScore">0</strong></span>
-      </div>
-
-      <div class="ctrl-strip">
-        <div><strong>WASD / ARROWS</strong> Move 8-Way</div>
-        <div><strong>Z / ATTACK</strong> 3-Hit Combo / Smash</div>
-        <div><strong>X / KICK</strong> Kick / Lift Jeep &amp; Throw</div>
-        <div><strong>C / JUMP</strong> Jump &amp; Air Jump-Kick</div>
-        <div><strong>SPACE / RAGE</strong> Hurricane Special</div>
-        <div><strong>U / UPGRADES</strong> Uncapped Upgrades</div>
-      </div>
-
       <div class="card-actions">
-        <button type="button" id="btnStartGame" class="primary-cta">START ENDLESS RUN</button>
-        <button type="button" id="btnTitleShop" class="ghost-btn">UPGRADE CAMP</button>
+        <button type="button" id="btnControlsStart" class="primary-cta">START MISSION</button>
+        <button type="button" id="btnControlsBack" class="ghost-btn">BACK TO TITLE</button>
       </div>
     </div>
   </div>
@@ -1866,8 +2478,11 @@
       ];
     }
 
+    const topTools = document.getElementById('topTools');
+    const loadingScreen = document.getElementById('loadingScreen');
     const touchHud = document.getElementById('touchHud');
     const titleModal = document.getElementById('titleModal');
+    const controlsModal = document.getElementById('controlsModal');
     const shopModal = document.getElementById('shopModal');
     const pauseModal = document.getElementById('pauseModal');
     const btnHudPause = document.getElementById('btnHudPause');
@@ -1877,7 +2492,7 @@
     const touchSpecial = document.getElementById('touchSpecial');
 
     const game = {
-      state: 'TITLE', // TITLE | PLAYING | SHOP | PAUSED | GAME_OVER
+      state: 'LOADING', // LOADING | TITLE | PLAYING | SHOP | PAUSED | GAME_OVER
       isPaused: false,
       shopMode: 'BETWEEN_STAGES',
       time: 0,
@@ -2019,7 +2634,9 @@
       game.state = 'PLAYING';
       lastTime = performance.now();
       resetRestartConfirm();
+      if (loadingScreen) loadingScreen.classList.add('hidden');
       titleModal.classList.add('hidden');
+      if (controlsModal) controlsModal.classList.add('hidden');
       shopModal.classList.add('hidden');
       pauseModal.classList.add('hidden');
       touchHud.classList.remove('hidden');
@@ -5173,16 +5790,17 @@
         ctx.translate((Math.random() * 2 - 1) * game.shakeMag, (Math.random() * 2 - 1) * game.shakeMag);
       }
 
-      const camX = game.state === 'TITLE' ? (game.time * 75) % (STAGE_SPAN * 8) : game.cameraX;
+      const isAttract = (game.state === 'LOADING' || game.state === 'TITLE' || !game.player);
+      const camX = isAttract ? (game.time * 68) % (STAGE_SPAN * 8) : game.cameraX;
       drawScrollingWorldBackdrop(camX);
 
-      if (game.state === 'TITLE') {
-        drawPropHD({ type: 'jeep', x: camX + W * 0.68, y: 558, lifted: false }, camX);
-        const hx = camX + W * 0.28;
+      if (isAttract) {
+        drawPropHD({ type: 'jeep', x: camX + W * 0.72, y: 558, lifted: false }, camX);
+        const hx = camX + W * 0.24;
         const previewHero = {
-          x: hx, y: 586, z: 0, vx: 320, vz: 0, facing: 1, action: 'run',
+          x: hx, y: 586, z: 0, vx: 290, vz: 0, facing: 1, action: 'run',
           actionTimer: 0, actionDur: 0, power: 100, invulnTimer: 0, holdingProp: null,
-          animPhase: game.time * 12
+          animPhase: game.time * 11
         };
         drawPlayerHD(previewHero, camX);
         ctx.restore();
@@ -5358,6 +5976,7 @@
       resetRestartConfirm();
       touchHud.classList.add('hidden');
       titleModal.classList.add('hidden');
+      if (controlsModal) controlsModal.classList.add('hidden');
       pauseModal.classList.add('hidden');
       syncPauseButton();
 
@@ -5446,9 +6065,12 @@
     }
 
     function syncPauseButton() {
+      const inRun = (game.state === 'PLAYING' || game.state === 'PAUSED');
+      if (topTools) {
+        topTools.classList.toggle('hidden', !inRun);
+      }
       if (!btnHudPause) return;
-      const show = (game.state === 'PLAYING' || game.state === 'PAUSED');
-      btnHudPause.classList.toggle('hidden', !show);
+      btnHudPause.classList.toggle('hidden', !inRun);
       btnHudPause.classList.toggle('is-paused', game.isPaused);
       btnHudPause.setAttribute('aria-pressed', String(game.isPaused));
       btnHudPause.setAttribute('aria-label', game.isPaused ? 'Resume Game' : 'Pause Game');
@@ -5519,6 +6141,29 @@
 
     document.getElementById('btnStartGame').addEventListener('click', () => { audio.unlock(); startNewMission(); });
     document.getElementById('btnTitleShop').addEventListener('click', () => { audio.unlock(); openShopModal('TITLE'); });
+    const btnTitleControls = document.getElementById('btnTitleControls');
+    if (btnTitleControls) {
+      btnTitleControls.addEventListener('click', () => {
+        audio.unlock();
+        titleModal.classList.add('hidden');
+        if (controlsModal) controlsModal.classList.remove('hidden');
+      });
+    }
+    const btnControlsBack = document.getElementById('btnControlsBack');
+    if (btnControlsBack) {
+      btnControlsBack.addEventListener('click', () => {
+        if (controlsModal) controlsModal.classList.add('hidden');
+        syncTitleStats();
+        titleModal.classList.remove('hidden');
+      });
+    }
+    const btnControlsStart = document.getElementById('btnControlsStart');
+    if (btnControlsStart) {
+      btnControlsStart.addEventListener('click', () => {
+        audio.unlock();
+        startNewMission();
+      });
+    }
     document.getElementById('btnQuickCamp').addEventListener('click', () => {
       audio.unlock();
       if (game.state === 'PLAYING') openShopModal('MID_RUN');
@@ -5593,6 +6238,221 @@
     if (btnPauseSfx) btnPauseSfx.addEventListener('click', toggleSfx);
     syncAudioButtons();
     syncPauseButton();
+
+    /* =========================================================================
+       11.3. TITLE SCREEN HERO SHOWCASE & INITIAL PRELOADER SEQUENCE (0 -> 100%)
+       ========================================================================= */
+    function renderTitleHeroShowcase() {
+      const hc = document.getElementById('titleHeroCanvas');
+      if (!hc) return;
+      const hctx = hc.getContext('2d');
+      const cw = hc.width, ch = hc.height;
+      hctx.clearRect(0, 0, cw, ch);
+
+      // Deep cinematic dark jungle-steel studio backdrop
+      const bg = hctx.createLinearGradient(0, 0, cw, ch);
+      bg.addColorStop(0, '#1e2c3b');
+      bg.addColorStop(0.55, '#101924');
+      bg.addColorStop(1, '#070b11');
+      hctx.fillStyle = bg;
+      hctx.fillRect(0, 0, cw, ch);
+
+      // Warm golden tactical key rim light
+      const rim = hctx.createRadialGradient(cw * 0.74, ch * 0.28, 12, cw * 0.74, ch * 0.28, cw * 0.72);
+      rim.addColorStop(0, 'rgba(253, 224, 120, 0.38)');
+      rim.addColorStop(0.55, 'rgba(234, 88, 12, 0.14)');
+      rim.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      hctx.fillStyle = rim;
+      hctx.fillRect(0, 0, cw, ch);
+
+      // Subtle tactical grid lines
+      hctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+      hctx.lineWidth = 1;
+      for (let gx = 32; gx < cw; gx += 32) {
+        hctx.beginPath(); hctx.moveTo(gx, 0); hctx.lineTo(gx, ch); hctx.stroke();
+      }
+      for (let gy = 32; gy < ch; gy += 32) {
+        hctx.beginPath(); hctx.moveTo(0, gy); hctx.lineTo(cw, gy); hctx.stroke();
+      }
+
+      // Render high-resolution realistic Tom Cruise tactical action hero portrait (matches HUD hero)
+      hctx.save();
+      const s = cw / 74;
+      hctx.translate(0, ch - 74 * s + 8);
+      hctx.scale(s, s);
+
+      // Fitted charcoal-black tactical crew-neck t-shirt shoulders + chest contours
+      const shG = hctx.createLinearGradient(8, 50, 66, 74);
+      shG.addColorStop(0, '#12161e');
+      shG.addColorStop(0.5, '#252d3a');
+      shG.addColorStop(1, '#3e4a5e');
+      hctx.fillStyle = shG;
+      hctx.beginPath();
+      hctx.moveTo(3, 76);
+      hctx.quadraticCurveTo(16, 53, 30, 52);
+      hctx.lineTo(44, 52);
+      hctx.quadraticCurveTo(58, 53, 71, 76);
+      hctx.closePath();
+      hctx.fill();
+
+      // Subtle tactical shoulder seam highlights
+      hctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+      hctx.lineWidth = 1.2;
+      hctx.beginPath();
+      hctx.moveTo(15, 62); hctx.quadraticCurveTo(23, 56, 30, 56);
+      hctx.moveTo(59, 62); hctx.quadraticCurveTo(51, 56, 44, 56);
+      hctx.stroke();
+
+      // Muscular neck & collarbone highlight
+      const nkG = hctx.createLinearGradient(28, 46, 46, 61);
+      nkG.addColorStop(0, '#9e6344');
+      nkG.addColorStop(0.55, '#d69974');
+      nkG.addColorStop(1, '#f0be9a');
+      hctx.fillStyle = nkG;
+      hctx.beginPath();
+      hctx.roundRect(29, 46, 16, 15, 5);
+      hctx.fill();
+
+      // Crew-neck collar seam
+      hctx.strokeStyle = '#333c4a';
+      hctx.lineWidth = 2.4;
+      hctx.beginPath();
+      hctx.ellipse(37, 54.5, 11.2, 5.5, 0, 0.15, Math.PI - 0.15);
+      hctx.stroke();
+
+      // Jawline shadow on upper neck
+      hctx.fillStyle = 'rgba(54, 26, 15, 0.44)';
+      hctx.beginPath();
+      hctx.ellipse(37, 51.8, 9.5, 4, 0, 0, Math.PI * 2);
+      hctx.fill();
+
+      // Sculpted Hollywood action-hero face
+      const pfG = hctx.createRadialGradient(43, 30, 4, 36, 33, 24);
+      pfG.addColorStop(0, '#fbd3b4');
+      pfG.addColorStop(0.55, '#dd9d76');
+      pfG.addColorStop(1, '#9c6041');
+      hctx.fillStyle = pfG;
+      hctx.beginPath();
+      hctx.moveTo(22, 22);
+      hctx.lineTo(52, 22);
+      hctx.lineTo(51, 39);
+      hctx.quadraticCurveTo(46, 51, 37, 52);
+      hctx.quadraticCurveTo(28, 51, 23, 39);
+      hctx.closePath();
+      hctx.fill();
+
+      // Subtle rugged jawline stubble
+      hctx.fillStyle = 'rgba(42, 26, 18, 0.16)';
+      hctx.beginPath();
+      hctx.moveTo(24, 39);
+      hctx.lineTo(50, 39);
+      hctx.quadraticCurveTo(45, 51, 37, 52);
+      hctx.quadraticCurveTo(29, 51, 24, 39);
+      hctx.closePath();
+      hctx.fill();
+
+      // Nose bridge highlight & shadow
+      hctx.fillStyle = 'rgba(255, 232, 212, 0.36)';
+      hctx.fillRect(36.5, 30, 2.2, 8);
+      hctx.fillStyle = 'rgba(110, 62, 38, 0.32)';
+      hctx.fillRect(34.5, 37.5, 5, 1.8);
+
+      // Styled dark brown/black windswept action-hero hair
+      const phG = hctx.createLinearGradient(20, 8, 54, 25);
+      phG.addColorStop(0, '#443022');
+      phG.addColorStop(0.5, '#1d130e');
+      phG.addColorStop(1, '#0d0907');
+      hctx.fillStyle = phG;
+      hctx.beginPath();
+      hctx.moveTo(20, 32);
+      hctx.quadraticCurveTo(16, 17, 24, 10);
+      hctx.quadraticCurveTo(38, 4, 52, 11);
+      hctx.quadraticCurveTo(57, 19, 53, 31);
+      hctx.lineTo(50, 22);
+      hctx.quadraticCurveTo(41, 17, 25, 22);
+      hctx.closePath();
+      hctx.fill();
+
+      // Windswept hair sheen strands
+      hctx.strokeStyle = 'rgba(140, 104, 78, 0.48)';
+      hctx.lineWidth = 1.6;
+      hctx.beginPath();
+      hctx.moveTo(26, 13); hctx.quadraticCurveTo(39, 9, 50, 15);
+      hctx.moveTo(29, 17); hctx.quadraticCurveTo(41, 13, 49, 18);
+      hctx.stroke();
+
+      // Intense eyes with bright catchlights & determined brow
+      hctx.fillStyle = '#181412';
+      hctx.fillRect(26.5, 30.5, 6.2, 2.8);
+      hctx.fillRect(41.5, 30.5, 6.2, 2.8);
+      hctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+      hctx.fillRect(30.2, 31, 1.5, 1.3);
+      hctx.fillRect(45.2, 31, 1.5, 1.3);
+      hctx.strokeStyle = '#241812';
+      hctx.lineWidth = 2.1;
+      hctx.beginPath();
+      hctx.moveTo(25, 28.2); hctx.lineTo(34, 29.6);
+      hctx.moveTo(49, 28.2); hctx.lineTo(40, 29.6);
+      hctx.stroke();
+      hctx.strokeStyle = 'rgba(98, 52, 34, 0.78)';
+      hctx.lineWidth = 1.8;
+      hctx.beginPath(); hctx.moveTo(32, 43.5); hctx.lineTo(42, 43); hctx.stroke();
+      hctx.restore();
+
+      // Bottom subtle gradient vignette inside showcase card
+      const vig = hctx.createLinearGradient(0, ch * 0.72, 0, ch);
+      vig.addColorStop(0, 'rgba(7, 11, 17, 0)');
+      vig.addColorStop(1, 'rgba(7, 11, 17, 0.78)');
+      hctx.fillStyle = vig;
+      hctx.fillRect(0, ch * 0.72, cw, ch * 0.28);
+    }
+
+    renderTitleHeroShowcase();
+
+    function runInitialPreloader() {
+      const fillEl = document.getElementById('loaderFill');
+      const pctEl = document.getElementById('loaderPct');
+      const statusEl = document.getElementById('loaderStatus');
+      const durationMs = 1220;
+      const startTs = performance.now();
+
+      function tickLoad(ts) {
+        const raw = Math.min(1, (ts - startTs) / durationMs);
+        // Smooth tactical ease-out curve with realistic micro-beats
+        const eased = 1 - Math.pow(1 - raw, 2.2);
+        const pct = Math.min(100, Math.round(eased * 100));
+
+        if (fillEl) fillEl.style.width = pct + '%';
+        if (pctEl) pctEl.textContent = pct + '%';
+        if (statusEl) {
+          if (pct < 34) statusEl.textContent = 'LOADING ASSETS...';
+          else if (pct < 68) statusEl.textContent = 'CALIBRATING COMBAT ENGINE...';
+          else if (pct < 96) statusEl.textContent = 'PREPARING JUNGLE ARENA...';
+          else statusEl.textContent = 'MISSION READY';
+        }
+
+        if (raw < 1) {
+          requestAnimationFrame(tickLoad);
+        } else {
+          setTimeout(() => {
+            if (game.state === 'LOADING') {
+              game.state = 'TITLE';
+              syncTitleStats();
+              syncPauseButton();
+              titleModal.classList.remove('hidden');
+            }
+            if (loadingScreen) {
+              loadingScreen.classList.add('fade-out');
+              setTimeout(() => loadingScreen.classList.add('hidden'), 400);
+            }
+          }, 160);
+        }
+      }
+
+      requestAnimationFrame(tickLoad);
+    }
+
+    runInitialPreloader();
 
     /* =========================================================================
        11.4. AUTOMATIC SMART PAUSE (APP SWITCH, SCREEN LOCK, OR TAB BLUR)
@@ -5685,6 +6545,9 @@
         updatePlaying(dt);
       } else if (game.state === 'PAUSED' && justPressed.pause && !isPortraitBlocked) {
         setPaused(false, 'manual');
+      } else if (game.state === 'TITLE' && justPressed.pause && controlsModal && !controlsModal.classList.contains('hidden')) {
+        controlsModal.classList.add('hidden');
+        titleModal.classList.remove('hidden');
       }
 
       renderWorld();
@@ -5693,6 +6556,91 @@
     }
 
     requestAnimationFrame(loop);
+
+    /* =========================================================================
+       13. PWA SERVICE WORKER REGISTRATION, IN-APP INSTALL UI & OFFLINE STATUS
+       ========================================================================= */
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+      });
+    }
+
+    (function initPwaUi() {
+      const btnInstall = document.getElementById('btnInstallApp');
+      const btnInstallLbl = document.getElementById('btnInstallAppLbl');
+      const iosModal = document.getElementById('iosInstallModal');
+      const btnIosClose = document.getElementById('btnIosInstallClose');
+      const offlineBadge = document.getElementById('offlineBadge');
+
+      let deferredInstallPrompt = null;
+      const isInstalledMode = () =>
+        window.matchMedia('(display-mode: fullscreen)').matches ||
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+      const isIOS = /iphone|ipad|ipod/.test((window.navigator.userAgent || '').toLowerCase());
+
+      function syncInstallButton() {
+        if (!btnInstall) return;
+        if (isInstalledMode()) {
+          btnInstall.classList.add('hidden');
+          return;
+        }
+        if (deferredInstallPrompt) {
+          if (btnInstallLbl) btnInstallLbl.textContent = 'INSTALL APP (FULLSCREEN)';
+          btnInstall.classList.remove('hidden');
+        } else if (isIOS) {
+          if (btnInstallLbl) btnInstallLbl.textContent = 'INSTALL ON iOS';
+          btnInstall.classList.remove('hidden');
+        } else {
+          btnInstall.classList.add('hidden');
+        }
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        syncInstallButton();
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        if (btnInstall) btnInstall.classList.add('hidden');
+      });
+
+      if (btnInstall) {
+        btnInstall.addEventListener('click', async () => {
+          if (deferredInstallPrompt) {
+            try {
+              await deferredInstallPrompt.prompt();
+              const choice = await deferredInstallPrompt.userChoice;
+              if (choice && choice.outcome === 'accepted') {
+                deferredInstallPrompt = null;
+                btnInstall.classList.add('hidden');
+              }
+            } catch (e) {}
+          } else if (isIOS && iosModal) {
+            iosModal.classList.remove('hidden');
+          }
+        });
+      }
+
+      if (btnIosClose && iosModal) {
+        btnIosClose.addEventListener('click', () => {
+          iosModal.classList.add('hidden');
+        });
+      }
+
+      function syncOnlineBadge() {
+        if (!offlineBadge) return;
+        offlineBadge.classList.toggle('hidden', navigator.onLine !== false);
+      }
+      window.addEventListener('online', syncOnlineBadge);
+      window.addEventListener('offline', syncOnlineBadge);
+
+      syncInstallButton();
+      syncOnlineBadge();
+    })();
   })();
   </script>
 </body>
