@@ -1,0 +1,6 @@
+{
+  "name": "Street Fist 3310",
+  "description": "Neo-retro Nokia handheld 2D side-scrolling street fighting beat-em-up with 60fps Canvas pixel art, combo finishers, rage specials, dual LCD/Java color palettes, and Web Audio chiptune synthesis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
